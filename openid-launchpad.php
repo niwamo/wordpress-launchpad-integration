@@ -25,7 +25,7 @@ add_action('login_form', 'openid_launchpad_wp_login_form');
 add_action('wp_authenticate', 'openid_launchpad_wp_authenticate');
 add_filter('comments_template', 'openid_launchpad_comment_form', 10);
 add_filter('get_comment_author_url', 'openid_launchpad_get_comment_author_url');
-//add_action('wp_login', ''); // Use this to sync user with launchpad profile
+add_action('wp_login', 'openid_launchpad_wp_login');
 
 /**
  * Add the launchpad login button to the login form
@@ -92,6 +92,33 @@ function openid_launchpad_get_comment_author_url($url) {
     }
   }
   return $url;
+}
+
+/**
+ * Sync the user's details with launchpad
+ */
+function openid_launchpad_wp_login() {
+  $user = wp_get_current_user();
+  $sreg = openid_get_user_data_sreg(array(), null);
+  $new  = array();
+  $fields = array('nickname:user_login', 'user_email', 'nickname',
+                  'user_nicename', 'display_name', 'first_name',
+                  'last_name');
+  foreach ($fields as $key) {
+    if (strpos($key, ':') !== false) {
+      list($key, $val) = explode(':', $key, 2);
+    } else {
+      $val = $key;
+    }
+    if (!empty($sreg[$key]) && $sreg[$key] != $user->$val) {
+      $new[$val] = $sreg[$key];
+    }
+  }
+  if (sizeof($new) > 0) {
+    $new['ID'] = $user->ID;
+    require_once ABSPATH . WPINC .  '/registration.php';
+    wp_update_user($new);
+  }
 }
 
 ?>
