@@ -21,11 +21,97 @@ define('LAUNCHPAD_STAGING_OP',
 
 define('LAUNCHPAD_USERPAGE_FORMAT', 'https://launchpad.net/~%s');
 
+add_action('admin_menu', 'openid_launchpad_admin_panels');
 add_action('login_form', 'openid_launchpad_wp_login_form');
 add_action('wp_authenticate', 'openid_launchpad_wp_authenticate');
 add_filter('comments_template', 'openid_launchpad_comment_form', 10);
 add_filter('get_comment_author_url', 'openid_launchpad_get_comment_author_url');
 add_action('wp_login', 'openid_launchpad_wp_login');
+
+/**
+ *
+ */
+function openid_launchpad_admin_panels() {
+	$hookname = add_options_page(__('Launchpad', 'openid-launchpad'),
+	                             __('Launchpad', 'openid-launchpad'), 8,
+                               'openid-launchpad',
+                               'openid_launchpad_page' );
+}
+
+function openid_launchpad_page() {
+	if (isset($_POST['launchpad_update'])) {
+		check_admin_referer('openid-launchpad_update');
+		// Set the launchpad server to use
+		if (isset($_POST['launchpad_server'])) {
+		  $srv = openid_launchpad_get_server($_POST['launchpad_server']);
+		  update_option('openid_launchpad_server', $srv);
+    }
+    // Should local user data be kept in sync with launchpad each login
+    update_option('openid_launchpad_sync', isset($_POST['launchpad_sync']) ? true : false);
+  }
+  
+  ?>
+	<div class="wrap">
+		<form method="post">
+			<h2><?php _e('Launchpad Options', 'openid-launchpad') ?></h2>
+			<table class="form-table optiontable editform" cellspacing="2" cellpadding="5" width="100%">
+				<tr valign="top">
+					<th scope="row"><?php _e('Launchpad Server', 'openid-launchpad') ?></th>
+					<td>
+						<p><select name="launchpad_server"><?php
+						$options = array(
+						  'PRODUCTION' => __('Production', 'openid-launchpad'),
+						  'TESTING'    => __('Testing', 'openid-launchpad'),
+						  'STAGING'    => __('Staging', 'openid-launchpad'),
+            );
+            foreach ($options as $key => $label) {
+              $selected = openid_launchpad_get_server();
+              if ($selected == constant('LAUNCHPAD_' . $key . '_URL')) {
+                $selected = ' selected="selected"';
+              } else {
+                $selected = '';
+              }
+              printf('<option value="%s"%s>%s</option>', $key,
+                     $selected, htmlentities($label));
+            }
+						?></select></p>
+					</td>
+				</tr>
+				<tr valign="top">
+					<th scope="row"><?php _e('Sync user data', 'openid-launchpad') ?></th>
+					<td>
+						<p><input type="checkbox" name="launchpad_sync" id="launchpad_sync" value="1"<?php
+						if (get_option('openid_launchpad_sync')) {
+						  echo ' checked="checked"';
+            }
+						?> /> <?php _e('Should wordpress attempt to sync user data such as nickname, name, email with each login?', 'openid-launchpad') ?></p>
+					</td>
+				</tr>
+      </table>
+			<?php wp_nonce_field('openid-launchpad_update'); ?>
+			<p class="submit"><input type="submit" name="launchpad_update" value="<?php _e('Update Options') ?> &raquo;" /></p>
+    </form>
+  </div>
+  <?php
+}
+
+/**
+ *
+ */
+function openid_launchpad_get_server($type = null) {
+  if (empty($type)) {
+    $srv = get_option('openid_launchpad_server');
+    if (!empty($srv)) {
+      return $srv;
+    }
+  } else {
+    $const = 'LAUNCHPAD_' . $type . '_URL';
+    if (defined($const)) {
+      return constant($const);
+    }
+  }
+  return constant('LAUNCHPAD_PRODUCTION_URL');
+}
 
 /**
  * Add the launchpad login button to the login form
@@ -48,7 +134,7 @@ function openid_launchpad_wp_login_form() {
  */
 function openid_launchpad_wp_authenticate(&$credentials) {
 	if (isset($_REQUEST['launchpad'])) {
-		openid_start_login(LAUNCHPAD_PRODUCTION_URL, 'login',
+		openid_start_login(openid_launchpad_get_server(), 'login',
                       array('redirect_to' => $_REQUEST['redirect_to']),
                       site_url('/wp-login.php', 'login_post'));
 	}
@@ -98,26 +184,28 @@ function openid_launchpad_get_comment_author_url($url) {
  * Sync the user's details with launchpad
  */
 function openid_launchpad_wp_login() {
-  $user = wp_get_current_user();
-  $sreg = openid_get_user_data_sreg(array(), null);
-  $new  = array();
-  $fields = array('nickname:user_login', 'user_email', 'nickname',
-                  'user_nicename', 'display_name', 'first_name',
-                  'last_name');
-  foreach ($fields as $key) {
-    if (strpos($key, ':') !== false) {
-      list($key, $val) = explode(':', $key, 2);
-    } else {
-      $val = $key;
+  if (get_option('openid_launchpad_sync')) {
+    $user = wp_get_current_user();
+    $sreg = openid_get_user_data_sreg(array(), null);
+    $new  = array();
+    $fields = array('nickname:user_login', 'user_email', 'nickname',
+                    'user_nicename', 'display_name', 'first_name',
+                    'last_name');
+    foreach ($fields as $key) {
+      if (strpos($key, ':') !== false) {
+        list($key, $val) = explode(':', $key, 2);
+      } else {
+        $val = $key;
+      }
+      if (!empty($sreg[$key]) && $sreg[$key] != $user->$val) {
+        $new[$val] = $sreg[$key];
+      }
     }
-    if (!empty($sreg[$key]) && $sreg[$key] != $user->$val) {
-      $new[$val] = $sreg[$key];
+    if (sizeof($new) > 0) {
+      $new['ID'] = $user->ID;
+      require_once ABSPATH . WPINC .  '/registration.php';
+      wp_update_user($new);
     }
-  }
-  if (sizeof($new) > 0) {
-    $new['ID'] = $user->ID;
-    require_once ABSPATH . WPINC .  '/registration.php';
-    wp_update_user($new);
   }
 }
 
