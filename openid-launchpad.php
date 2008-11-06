@@ -8,16 +8,14 @@ Author: Stuart Metcalfe
 Author URI: http://launchpad.net/~stuartmetcalfe
 */
 
-define('LAUNCHPAD_PRODUCTION_URL', 'https://login.launchpad.net/');
-define('LAUNCHPAD_PRODUCTION_OP',
-       'https://login.launchpad.net/+openid');
-define('LAUNCHPAD_TESTING_URL', 'https://login.demo.launchpad.net/');
+define('LAUNCHPAD_PRODUCTION_URL', 'https://id.launchpad.net/');
+define('LAUNCHPAD_PRODUCTION_OP', 'https://id.launchpad.net/+openid');
+define('LAUNCHPAD_TESTING_URL', 'https://id.demo.launchpad.net/');
 define('LAUNCHPAD_TESTING_OP',
-       'https://login.demo.launchpad.net/+openid');
-define('LAUNCHPAD_STAGING_URL',
-       'https://login.staging.launchpad.net/');
+       'https://id.demo.launchpad.net/+openid');
+define('LAUNCHPAD_STAGING_URL', 'https://id.staging.launchpad.net/');
 define('LAUNCHPAD_STAGING_OP',
-       'https://login.staging.launchpad.net/+openid');
+       'https://id.staging.launchpad.net/+openid');
 
 define('LAUNCHPAD_USERPAGE_FORMAT', 'https://launchpad.net/~%s');
 
