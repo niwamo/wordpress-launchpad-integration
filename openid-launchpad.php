@@ -182,7 +182,7 @@ function openid_launchpad_get_comment_author_url($url) {
  * Sync the user's details with launchpad
  */
 function openid_launchpad_wp_login() {
-  if (get_option('openid_launchpad_sync')) {
+  if (isset($_GET['openid_mode']) && get_option('openid_launchpad_sync')) {
     $user = wp_get_current_user();
     $sreg = openid_get_user_data_sreg(array(), null);
     $new  = array();
