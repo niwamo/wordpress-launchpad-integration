@@ -45,7 +45,7 @@ function openid_launchpad_page() {
     // Should local user data be kept in sync with launchpad each login
     update_option('openid_launchpad_sync', isset($_POST['launchpad_sync']) ? true : false);
   }
-  
+
   ?>
 	<div class="wrap">
 		<form method="post">
