@@ -23,6 +23,7 @@ add_action('wp_authenticate', 'openid_launchpad_wp_authenticate');
 add_filter('comments_template', 'openid_launchpad_comment_form', 10);
 add_filter('get_comment_author_url', 'openid_launchpad_get_comment_author_url');
 add_action('wp_login', 'openid_launchpad_wp_login');
+add_action('load-profile.php', 'redirect_to_launchpad_profile_page_if_configured');
 
 /**
  *
@@ -44,6 +45,9 @@ function openid_launchpad_page() {
     }
     // Should local user data be kept in sync with launchpad each login
     update_option('openid_launchpad_sync', isset($_POST['launchpad_sync']) ? true : false);
+
+    // Should users be redirected to their launchpad profile page if they have one?
+    update_option('openid_launchpad_profile', isset($_POST['launchpad_profile']) ? true : false);
   }
 
   ?>
@@ -73,16 +77,26 @@ function openid_launchpad_page() {
 						?></select></p>
 					</td>
 				</tr>
-				<tr valign="top">
-					<th scope="row"><?php _e('Sync user data', 'openid-launchpad') ?></th>
-					<td>
-						<p><input type="checkbox" name="launchpad_sync" id="launchpad_sync" value="1"<?php
-						if (get_option('openid_launchpad_sync')) {
-						  echo ' checked="checked"';
+        <tr valign="top">
+          <th scope="row"><?php _e('Sync user data', 'openid-launchpad') ?></th>
+          <td>
+            <p><input type="checkbox" name="launchpad_sync" id="launchpad_sync" value="1"<?php
+            if (get_option('openid_launchpad_sync')) {
+              echo ' checked="checked"';
             }
-						?> /> <?php _e('Should wordpress attempt to sync user data such as nickname, name, email with each login?', 'openid-launchpad') ?></p>
-					</td>
-				</tr>
+            ?> /> <?php _e('Should wordpress attempt to sync user data such as nickname, name, email with each login?', 'openid-launchpad') ?></p>
+          </td>
+        </tr>
+        <tr valign="top">
+          <th scope="row"><?php _e('Redirect to launchpad profile', 'openid-launchpad') ?></th>
+          <td>
+            <p><input type="checkbox" name="launchpad_profile" id="launchpad_profile" value="1"<?php
+            if (get_option('openid_launchpad_profile')) {
+              echo ' checked="checked"';
+            }
+            ?> /> <?php _e('Should wordpress redirect the user to their launchpad profile page if they have one?', 'openid-launchpad') ?></p>
+          </td>
+        </tr>
       </table>
 			<?php wp_nonce_field('openid-launchpad_update'); ?>
 			<p class="submit"><input type="submit" name="launchpad_update" value="<?php _e('Update Options') ?> &raquo;" /></p>
@@ -203,6 +217,29 @@ function openid_launchpad_wp_login() {
       wp_update_user($new);
     }
   }
+}
+
+function redirect_to_launchpad_profile_page_if_configured() {
+  $user = wp_get_current_user();
+  if (should_redirect_to_launchpad_profile_page() && user_registered_with_launchpad($user)) {
+    header("Location: http://launchpad.net/~{$user->user_login}");
+    exit();
+  }
+}
+
+function should_redirect_to_launchpad_profile_page() {
+  return (boolean) get_option('openid_launchpad_profile');
+}
+
+function user_registered_with_launchpad($user) {
+  $all_urls = get_user_openids($user->ID);
+  foreach ($all_urls as $url) {
+    $parts = parse_url($url);
+    if (array_key_exists('host', $parts) && eregi('\.launchpad\.net$', $parts['host'])) {
+      return true;
+    }
+  }
+  return false;
 }
 
 ?>
