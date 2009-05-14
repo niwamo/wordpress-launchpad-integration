@@ -22,6 +22,7 @@ add_action('login_form', 'openid_launchpad_wp_login_form');
 add_action('wp_authenticate', 'openid_launchpad_wp_authenticate');
 add_filter('comments_template', 'openid_launchpad_comment_form', 10);
 add_filter('get_comment_author_url', 'openid_launchpad_get_comment_author_url');
+add_filter('openid_auth_request_extensions', 'openid_launchpad_check_request', 1, 2);
 add_action('wp_login', 'openid_launchpad_wp_login');
 add_action('load-profile.php', 'redirect_to_launchpad_profile_page_if_configured');
 
@@ -237,6 +238,34 @@ function user_registered_with_launchpad($user) {
     $parts = parse_url($url);
     if (array_key_exists('host', $parts) && eregi('\.launchpad\.net$', $parts['host'])) {
       return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Filter to check if the endpoint server in the current request is the one set
+ *
+ * @param array $extensions
+ * @param object $auth_request
+ */
+function openid_launchpad_check_request($extensions, $auth_request) {
+  if (!is_current_launchpad_endpoint($auth_request->endpoint->server_url)) {
+    exit('Permission denied: You cannot login using that server');
+  }
+}
+
+/**
+ * Check the given endpoint to see if it matches the currently selected one
+ *
+ * @param string $endpoint
+ * @return boolean
+ */
+function is_current_launchpad_endpoint($endpoint) {
+  $current = openid_launchpad_get_server();
+  foreach (array('PRODUCTION', 'TESTING', 'STAGING') as $server) {
+    if (constant("LAUNCHPAD_{$server}_URL") == $current) {
+      return constant("LAUNCHPAD_{$server}_OP") == $endpoint;
     }
   }
   return false;
