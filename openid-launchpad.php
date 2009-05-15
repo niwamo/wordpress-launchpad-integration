@@ -30,19 +30,19 @@ add_action('load-profile.php', 'redirect_to_launchpad_profile_page_if_configured
  *
  */
 function openid_launchpad_admin_panels() {
-	$hookname = add_options_page(__('Launchpad', 'openid-launchpad'),
-	                             __('Launchpad', 'openid-launchpad'), 8,
+  $hookname = add_options_page(__('Launchpad', 'openid-launchpad'),
+                               __('Launchpad', 'openid-launchpad'), 8,
                                'openid-launchpad',
                                'openid_launchpad_page' );
 }
 
 function openid_launchpad_page() {
-	if (isset($_POST['launchpad_update'])) {
-		check_admin_referer('openid-launchpad_update');
-		// Set the launchpad server to use
-		if (isset($_POST['launchpad_server'])) {
-		  $srv = openid_launchpad_get_server($_POST['launchpad_server']);
-		  update_option('openid_launchpad_server', $srv);
+  if (isset($_POST['launchpad_update'])) {
+    check_admin_referer('openid-launchpad_update');
+    // Set the launchpad server to use
+    if (isset($_POST['launchpad_server'])) {
+      $srv = openid_launchpad_get_server($_POST['launchpad_server']);
+      update_option('openid_launchpad_server', $srv);
     }
     // Should local user data be kept in sync with launchpad each login
     update_option('openid_launchpad_sync', isset($_POST['launchpad_sync']) ? true : false);
@@ -52,18 +52,18 @@ function openid_launchpad_page() {
   }
 
   ?>
-	<div class="wrap">
-		<form method="post">
-			<h2><?php _e('Launchpad Options', 'openid-launchpad') ?></h2>
-			<table class="form-table optiontable editform" cellspacing="2" cellpadding="5" width="100%">
-				<tr valign="top">
-					<th scope="row"><?php _e('Launchpad Server', 'openid-launchpad') ?></th>
-					<td>
-						<p><select name="launchpad_server"><?php
-						$options = array(
-						  'PRODUCTION' => __('Production', 'openid-launchpad'),
-						  'TESTING'    => __('Testing', 'openid-launchpad'),
-						  'STAGING'    => __('Staging', 'openid-launchpad'),
+  <div class="wrap">
+    <form method="post">
+      <h2><?php _e('Launchpad Options', 'openid-launchpad') ?></h2>
+      <table class="form-table optiontable editform" cellspacing="2" cellpadding="5" width="100%">
+        <tr valign="top">
+          <th scope="row"><?php _e('Launchpad Server', 'openid-launchpad') ?></th>
+          <td>
+            <p><select name="launchpad_server"><?php
+            $options = array(
+              'PRODUCTION' => __('Production', 'openid-launchpad'),
+              'TESTING'    => __('Testing', 'openid-launchpad'),
+              'STAGING'    => __('Staging', 'openid-launchpad'),
             );
             foreach ($options as $key => $label) {
               $selected = openid_launchpad_get_server();
@@ -75,9 +75,9 @@ function openid_launchpad_page() {
               printf('<option value="%s"%s>%s</option>', $key,
                      $selected, htmlentities($label));
             }
-						?></select></p>
-					</td>
-				</tr>
+            ?></select></p>
+          </td>
+        </tr>
         <tr valign="top">
           <th scope="row"><?php _e('Sync user data', 'openid-launchpad') ?></th>
           <td>
@@ -99,8 +99,8 @@ function openid_launchpad_page() {
           </td>
         </tr>
       </table>
-			<?php wp_nonce_field('openid-launchpad_update'); ?>
-			<p class="submit"><input type="submit" name="launchpad_update" value="<?php _e('Update Options') ?> &raquo;" /></p>
+      <?php wp_nonce_field('openid-launchpad_update'); ?>
+      <p class="submit"><input type="submit" name="launchpad_update" value="<?php _e('Update Options') ?> &raquo;" /></p>
     </form>
   </div>
   <?php
@@ -129,11 +129,11 @@ function openid_launchpad_get_server($type = null) {
  */
 function openid_launchpad_wp_login_form() {
   echo '
-		<hr />
-		<p style="margin-top:2em; text-align:center;">
-		  <input type="submit" name="launchpad" value="'.
-		    __('Login with Launchpad', 'openid').'" />
-		</p>
+    <hr />
+    <p style="margin-top:2em; text-align:center;">
+      <input type="submit" name="launchpad" value="'.
+        __('Login with Launchpad', 'openid').'" />
+    </p>
   ';
 }
 
@@ -144,11 +144,11 @@ function openid_launchpad_wp_login_form() {
  *                            form
  */
 function openid_launchpad_wp_authenticate(&$credentials) {
-	if (isset($_REQUEST['launchpad'])) {
-		openid_start_login(openid_launchpad_get_server(), 'login',
+  if (isset($_REQUEST['launchpad'])) {
+    openid_start_login(openid_launchpad_get_server(), 'login',
                       array('redirect_to' => $_REQUEST['redirect_to']),
                       site_url('/wp-login.php', 'login_post'));
-	}
+  }
 }
 
 /**
