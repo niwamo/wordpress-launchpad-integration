@@ -18,7 +18,7 @@ define('LAUNCHPAD_STAGING_OP', LAUNCHPAD_STAGING_URL.'+openid');
 define('LAUNCHPAD_USERPAGE_FORMAT', 'https://launchpad.net/~%s');
 
 add_action('admin_menu', 'openid_launchpad_admin_panels');
-add_action('login_form', 'openid_launchpad_wp_login_form');
+add_action('login_head', 'openid_launchpad_wp_login_head');
 add_action('wp_authenticate', 'openid_launchpad_wp_authenticate');
 add_filter('comments_template', 'openid_launchpad_comment_form', 10);
 add_filter('get_comment_author_url', 'openid_launchpad_get_comment_author_url');
@@ -125,16 +125,16 @@ function openid_launchpad_get_server($type = null) {
 }
 
 /**
- * Add the launchpad login button to the login form
+ * Redirect to the custom launchpad login page and exit
  */
-function openid_launchpad_wp_login_form() {
-  echo '
-    <hr />
-    <p style="margin-top:2em; text-align:center;">
-      <input type="submit" name="launchpad" value="'.
-        __('Login with Launchpad', 'openid').'" />
-    </p>
-  ';
+function openid_launchpad_wp_login_head() {
+    /* Only include the custom login form for plain vanilla sign in */
+    if (!isset($_REQUEST['action']) &&
+          (!isset($_GET['checkemail']) ||
+           !in_array( $_GET['checkemail'], array('confirm', 'newpass')))) {
+        include 'launchpad_login.php';
+        exit();
+    }
 }
 
 /**
