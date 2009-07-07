@@ -35,7 +35,7 @@ if (!empty($message)) {
 
 // Incase a plugin uses $error rather than the $errors object
 global $error;
-if ( !empty( $error ) ) {
+if (!empty($error)) {
     $wp_error->add('error', $error);
     unset($error);
 }
@@ -57,10 +57,12 @@ if ($wp_error->get_error_code()) {
                 $errors .= '	' . $error . "<br />\n";
         }
     }
-    if (!empty($errors))
+    if (!empty($errors)) {
         echo '<div id="login_error">' . apply_filters('login_errors', $errors) . "</div>\n";
-    if (!empty($messages))
+    }
+    if (!empty($messages)) {
         echo '<p class="message">' . apply_filters('login_messages', $messages) . "</p>\n";
+    }
 }
 ?>
 <form name="loginform" id="loginform"
