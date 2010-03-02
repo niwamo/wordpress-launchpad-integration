@@ -33,7 +33,14 @@ if (!empty($message)) {
     echo apply_filters('login_message', $message) . "\n";
 }
 
-// Incase a plugin uses $error rather than the $errors object
+// Compute $redirect_to
+if (isset( $_REQUEST['redirect_to'])) {
+    $redirect_to = $_REQUEST['redirect_to'];
+} else {
+    $redirect_to = admin_url();
+}
+
+// In case a plugin uses $error rather than the $errors object
 global $error;
 if (!empty($error)) {
     $wp_error->add('error', $error);
