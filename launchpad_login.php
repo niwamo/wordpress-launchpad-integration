@@ -89,13 +89,19 @@ if ($wp_error->get_error_code()) {
         echo '<p class="message">' . apply_filters('login_messages', $messages) . "</p>\n";
     }
 }
+
+if (strpos(openid_launchpad_get_server(), 'ubuntu') === false) {
+    $login_button = __('Login with Launchpad');
+} else {
+    $login_button = __('Login with Ubuntu Single Sign On');
+}
 ?>
 <form name="loginform" id="loginform"
       action="<?php echo site_url('wp-login.php', 'login_post') ?>"
       method="post">
     <div class="submit">
       <input type="submit" name="launchpad" value="<?php echo
-        __('Login with Launchpad', 'openid'); ?>" id="lplogin" />
+        $login_button; ?>" id="lplogin" />
         <input type="hidden" name="redirect_to"
                value="<?php echo attribute_escape($redirect_to); ?>" />
         <input type="hidden" name="testcookie" value="1" />
