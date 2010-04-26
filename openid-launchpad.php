@@ -31,6 +31,10 @@ define('LAUNCHPAD_TESTING_URL', 'https://login.demo.launchpad.net/');
 define('LAUNCHPAD_TESTING_OP', LAUNCHPAD_TESTING_URL.'+openid');
 define('LAUNCHPAD_STAGING_URL', 'https://login.staging.launchpad.net/');
 define('LAUNCHPAD_STAGING_OP', LAUNCHPAD_STAGING_URL.'+openid');
+define('LAUNCHPAD_SSO_PRODUCTION_URL', 'https://login.ubuntu.com/');
+define('LAUNCHPAD_SSO_PRODUCTION_OP', LAUNCHPAD_SSO_PRODUCTION_URL.'+openid');
+define('LAUNCHPAD_SSO_STAGING_URL', 'https://login.staging.ubuntu.com/');
+define('LAUNCHPAD_SSO_STAGING_OP', LAUNCHPAD_SSO_STAGING_URL.'+openid');
 
 define('LAUNCHPAD_USERPAGE_FORMAT', 'https://launchpad.net/~%s');
 
@@ -78,9 +82,11 @@ function openid_launchpad_page() {
           <td>
             <p><select name="launchpad_server"><?php
             $options = array(
-              'PRODUCTION' => __('Production', 'openid-launchpad'),
-              'TESTING'    => __('Testing', 'openid-launchpad'),
-              'STAGING'    => __('Staging', 'openid-launchpad'),
+              'PRODUCTION'     => __('Production', 'openid-launchpad'),
+              'TESTING'        => __('Testing', 'openid-launchpad'),
+              'STAGING'        => __('Staging', 'openid-launchpad'),
+              'SSO_PRODUCTION' => __('Ubuntu SSO production', 'openid-launchpad'),
+              'SSO_STAGING'    => __('Ubuntu SSO staging', 'openid-launchpad'),
             );
             foreach ($options as $key => $label) {
               $selected = openid_launchpad_get_server();
@@ -280,7 +286,7 @@ function openid_launchpad_check_request($extensions, $auth_request) {
  */
 function is_current_launchpad_endpoint($endpoint) {
   $current = openid_launchpad_get_server();
-  foreach (array('PRODUCTION', 'TESTING', 'STAGING') as $server) {
+  foreach (array('PRODUCTION', 'TESTING', 'STAGING', 'SSO_PRODUCTION', 'SSO_STAGING') as $server) {
     if (constant("LAUNCHPAD_{$server}_URL") == $current) {
       return constant("LAUNCHPAD_{$server}_OP") == $endpoint;
     }
