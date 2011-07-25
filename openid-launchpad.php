@@ -169,8 +169,7 @@ function openid_launchpad_wp_login_head() {
 function openid_launchpad_wp_authenticate(&$credentials) {
   if (isset($_REQUEST['launchpad'])) {
     openid_start_login(openid_launchpad_get_server(), 'login',
-                      array('redirect_to' => $_REQUEST['redirect_to']),
-                      site_url('/wp-login.php', 'login_post'));
+                      $_REQUEST['redirect_to']);
   }
 }
 
