@@ -20,9 +20,9 @@
 /*
 Plugin Name: OpenID launchpad
 Description: Launchpad-specific OpenID changes for Wordpress
-Version: 0.1
-Author: Stuart Metcalfe
-Author URI: http://launchpad.net/~stuartmetcalfe
+Version: 1.0
+Author: Canonical ISD
+Author URI: https://launchpad.net/wordpress-launchpad-integration
 */
 
 define('LAUNCHPAD_PRODUCTION_URL', 'https://login.launchpad.net/');

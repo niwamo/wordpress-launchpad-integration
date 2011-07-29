@@ -1,5 +1,5 @@
 === OpenID Launchpad ===
-Contributors: stuartmetcalfe, lukasz-czyzykowski, elachuni
+Contributors: stuartmetcalfe, lukasz-czyzykowski, elachuni, newz2000, mhall119
 Tags: openid, authentication
 
 Allows WordPress to streamline authentication using Launchpad's OpenID provider.
