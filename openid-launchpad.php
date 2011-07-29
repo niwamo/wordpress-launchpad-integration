@@ -19,10 +19,11 @@
 
 /*
 Plugin Name: OpenID launchpad
+Plugin URI: http://launchpad.net/wordpress-launchpad-integration
 Description: Launchpad-specific OpenID changes for Wordpress
 Version: 1.0
 Author: Canonical ISD
-Author URI: https://launchpad.net/wordpress-launchpad-integration
+Author URI: http://launchpad.net/~canonical-isd-hackers
 */
 
 define('LAUNCHPAD_PRODUCTION_URL', 'https://login.launchpad.net/');
