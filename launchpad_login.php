@@ -90,11 +90,13 @@ if ($wp_error->get_error_code()) {
     }
 }
 
-if (strpos(openid_launchpad_get_server(), 'ubuntu') === false) {
-    $login_button = __('Login with Launchpad');
-} else {
-    $login_button = __('Login with Ubuntu Single Sign On');
-}
+    $login_button = __('Login');
+
+// if (strpos(openid_launchpad_get_server(), 'ubuntu') === false) {
+//     $login_button = __('Login with Launchpad');
+// } else {
+//    $login_button = __('Login with Ubuntu Single Sign On');
+// }
 ?>
 <form name="loginform" id="loginform"
       action="<?php echo site_url('wp-login.php', 'login_post') ?>"
