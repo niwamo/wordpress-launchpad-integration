@@ -21,7 +21,7 @@
 Plugin Name: OpenID launchpad
 Plugin URI: http://launchpad.net/wordpress-launchpad-integration
 Description: Launchpad-specific OpenID changes for Wordpress
-Version: 1.0
+Version: 1.1
 Author: Canonical ISD
 Author URI: http://launchpad.net/~canonical-isd-hackers
 */
@@ -71,6 +71,9 @@ function openid_launchpad_page() {
 
     // Should users be redirected to their launchpad profile page if they have one?
     update_option('openid_launchpad_profile', isset($_POST['launchpad_profile']) ? true : false);
+
+    // Should authentication attempts with local credentials be blocked?
+    update_option('openid_launchpad_block_local', isset($_POST['launchpad_block_local']) ? true : false);
   }
 
   ?>
@@ -122,6 +125,16 @@ function openid_launchpad_page() {
             ?> /> <?php _e('Should wordpress redirect the user to their launchpad profile page if they have one?', 'openid-launchpad') ?></p>
           </td>
         </tr>
+        <tr valign="top">
+          <th scope="row"><?php _e('Block local authentication attempts', 'openid-launchpad') ?></th>
+          <td>
+            <p><input type="checkbox" name="launchpad_block_local" id="launchpad_block_local" value="1"<?php
+            if (get_option('openid_launchpad_block_local', true)) {
+              echo ' checked="checked"';
+            }
+            ?> /> <?php _e('Should wordpress block local (non-Launchpad-SSO) authentication attempts?', 'openid-launchpad') ?></p>
+          </td>
+        </tr>
       </table>
       <?php wp_nonce_field('openid-launchpad_update'); ?>
       <p class="submit"><input type="submit" name="launchpad_update" value="<?php _e('Update Options') ?> &raquo;" /></p>
@@ -168,6 +181,10 @@ function openid_launchpad_wp_login_head() {
  *                            form
  */
 function openid_launchpad_wp_authenticate(&$credentials) {
+  if (get_option('openid_launchpad_block_local', true) && isset($_REQUEST['pwd'])) {
+    header($_SERVER['SERVER_PROTOCOL'] . ' 401 Unauthorized');
+    exit();
+  }
   if (isset($_REQUEST['launchpad'])) {
     openid_start_login(openid_launchpad_get_server(), 'login',
                       $_REQUEST['redirect_to']);
